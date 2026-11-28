@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
-import { validateChatUrl } from "./scripts/duck-url.mjs";
+import { validateChatUrl } from "./duck-url.mjs";
 
 async function main() {
   const target = validateChatUrl(process.env.CHAT_URL);
