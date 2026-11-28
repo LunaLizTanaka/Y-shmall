@@ -11,8 +11,6 @@ on:
         required: true
         default: false
         type: boolean
-  schedule:
-    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
@@ -39,7 +37,7 @@ jobs:
         run: node --test scripts/*.test.mjs
 
   execute:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.allow_send == true)
+    if: github.event_name == 'workflow_dispatch' && inputs.allow_send == true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
