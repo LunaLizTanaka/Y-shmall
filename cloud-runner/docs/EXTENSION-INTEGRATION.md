@@ -41,7 +41,7 @@ Os campos `client_id` já foram adicionados com unicidade por usuário para perm
 
 - Enquanto a execução na nuvem estiver desligada, os alarmes locais atuais da extensão continuam funcionando.
 - Ao ativar a nuvem, a extensão sincroniza programações, grupos e associações antes de mudar o sinalizador no banco.
-- A execução de grupo chama `rpc/enqueue_message_group`.
+- A execução de grupo chamará `rpc/enqueue_message_group` quando o modo em nuvem for liberado.
 - O histórico remoto precisa ser convertido para o formato que a tela Histórico 1.3.2 já entende.
 - O envio manual continua local, a menos que seja implementado separadamente.
 - Desativar a execução na nuvem deve pausar o cron para aquele usuário e impedir novos claims diários.
