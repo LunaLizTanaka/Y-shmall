@@ -1,0 +1,15 @@
+{
+  "name": "yshmall-cloud-runner",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Executor remoto e sequencial de mensagens Y'shmall para o Ducks.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test scripts/*.test.mjs",
+    "worker": "node scripts/duck-cloud-worker.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.54.2"
+  }
+}
