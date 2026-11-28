@@ -1,0 +1,54 @@
+name: Y'shmall — verificar autenticação do Ducks
+
+on:
+  workflow_dispatch:
+    inputs:
+      chat_url:
+        description: Link da conversa para verificar (somente leitura)
+        required: true
+        type: string
+        default: https://app.duckapps.com.br/chat/gBlDKs3u
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yshmall-ducks-auth-check
+  cancel-in-progress: false
+
+jobs:
+  inspect-authenticated-chat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Baixar os arquivos
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Instalar Playwright
+        working-directory: cloud-probe
+        run: npm install --no-audit --no-fund
+
+      - name: Instalar Chromium
+        working-directory: cloud-probe
+        run: npx playwright install --with-deps chromium
+
+      - name: Verificar controles autenticados (somente leitura)
+        working-directory: cloud-probe
+        run: npm test && node scripts/duck-auth-check.mjs
+        env:
+          CHAT_URL: ${{ inputs.chat_url }}
+          DUCKS_STORAGE_STATE_B64: ${{ secrets.DUCKS_STORAGE_STATE_B64 }}
+
+      - name: Publicar relatório sem dados da sessão
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: yshmall-duck-auth-report
+          path: cloud-probe/artifacts/duck-auth-report.json
+          if-no-files-found: warn
+          retention-days: 1
