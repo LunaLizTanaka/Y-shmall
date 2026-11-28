@@ -1,52 +1,50 @@
 # Y'shmall Cloud Runner v0.2.0
 
-Executor remoto de mensagens do Ducks, desenvolvido em uma branch separada do repositório `LunaLizTanaka/Y-shmall`.
+Executor remoto Playwright do Ducks, desenvolvido em uma branch separada de `LunaLizTanaka/Y-shmall`.
 
 ## Estado desta etapa
 
-- Projeto Supabase `yshmall-cloud` criado no plano Free, região `sa-east-1`, ref `fvzcufehwpvpgzbdqgqj`.
-- Banco preparado para mensagens, grupos, associações, preferências do usuário, fila e histórico.
-- RLS ativada nas tabelas públicas; os registros pertencem ao usuário autenticado.
-- Rotina `pg_cron` configurada para verificar programações diárias a cada minuto e enfileirar ocorrências com chave idempotente.
-- Edge Function `yshmall-worker` implantada para autenticar chamadas do executor usando OIDC do GitHub Actions.
-- A sessão do Ducks pode ser guardada de forma criptografada no Supabase Vault, mas nenhuma sessão real foi enviada ou gravada.
-- Executor Playwright criado com validação de domínio, sessão, conversa, formulário, campo e botão antes de qualquer clique.
-- Workflow validado em GitHub Actions: **5 testes aprovados, 0 falhas**.
+- Projeto Supabase `yshmall-cloud` ativo no plano Free, região `sa-east-1`, ref `fvzcufehwpvpgzbdqgqj`.
+- Banco para programações, grupos, preferências, fila e histórico; RLS por usuário.
+- `pg_cron` verifica horários diariamente a cada minuto e cria ocorrências somente para usuários que ativarem execução em nuvem.
+- Funções de fila também verificam o interruptor por usuário: nenhum item é reservado quando a execução em nuvem estiver desligada.
+- Edge Function `yshmall-worker` valida identidade OIDC do GitHub Actions para as rotas do executor e sessão Supabase do usuário para guardar a sessão Ducks no Vault.
+- Executor Playwright valida domínio, sessão, conversa, formulário, campo e botão antes de qualquer clique.
+- CAPTCHA/challenge não é contornado. Falhas após o início do clique ficam como resultado incerto e não são repetidas automaticamente.
+- Testes do executor e da sincronização local passaram: **8 testes aprovados, 0 falhas**.
 
-**Ainda não está em produção e não envia mensagens por conta própria.** A extensão 1.3.2 continua sendo a versão local de referência. A `main` não foi modificada.
+**Ainda não está em produção e não envia mensagens por conta própria.** A extensão 1.3.3 está como prévia local; não foi integrada à branch principal. A `main` não foi modificada.
 
 ## Arquitetura
 
-1. A extensão será responsável por editar mensagens e horários, sincronizar grupos e mostrar o histórico.
-2. O Supabase guardará programações, grupos, próximos horários, fila e histórico. A execução na nuvem começa desativada por usuário.
-3. O `pg_cron` verifica os horários a cada minuto e enfileira as ocorrências elegíveis.
-4. GitHub Actions executará o navegador remoto a cada cinco minutos depois que o workflow for integrado à branch padrão. O início efetivo pode atrasar.
-5. A sessão do Ducks será entregue ao executor em memória, via Edge Function protegida por OIDC temporário. A sessão não é gravada no repositório nem como artifact.
-6. O primeiro chat aguarda um segundo; os próximos seguem em sequência, com um segundo entre mensagens.
+1. A extensão sincroniza mensagens e grupos com o Supabase.
+2. O Supabase guarda programações, grupos, fila e histórico. Execução em nuvem começa desligada por usuário.
+3. O `pg_cron` verifica horários a cada minuto e enfileira as ocorrências elegíveis.
+4. O navegador remoto está limitado a disparo manual de teste. **Não há gatilho recorrente no GitHub Actions**, pois uma execução a cada poucos minutos poderia consumir a franquia gratuita e causar cobrança.
+5. A sessão do Ducks, quando a integração for liberada, será entregue ao executor em memória pela Edge Function; não será gravada no repositório ou em artifacts.
+6. O primeiro chat aguarda um segundo; mensagens seguintes seguem em sequência com um segundo de intervalo.
 
 ## Segurança
 
 - Somente URLs HTTPS diretas de `duckapps.com.br/chat/...` e `app.duckapps.com.br/chat/...` são aceitas.
-- A sessão só pode conter cookies e origens desses domínios.
-- Senhas do Ducks não são solicitadas pelo executor.
-- CAPTCHA ou challenge não é contornado; a tentativa é interrompida sem envio.
-- Se a falha ocorrer antes do clique, a tarefa é registrada como falha. Se ocorrer depois do início do envio, fica como incerta e não é repetida automaticamente.
-- Pausar ou excluir uma programação cancela itens diários ainda não enviados.
-- Texto das mensagens, cookies e conteúdo das conversas não são registrados nos logs.
-
-## Integração da extensão pendente
-
-A extensão ainda precisa de uma camada de autenticação e sincronização. O desenho e os requisitos estão em [EXTENSION-INTEGRATION.md](docs/EXTENSION-INTEGRATION.md). A extensão 1.3.2 não foi substituída nem modificada por esta branch.
+- Sessão só pode conter cookies e origens dos domínios permitidos.
+- Senhas do Ducks não são solicitadas.
+- Mensagens não são impressas nos logs.
+- A fila nunca tenta repetir automaticamente um envio cujo resultado seja incerto.
+- Pausar/excluir uma programação cancela itens diários ainda não enviados.
+- O controle do envio e a captura da sessão estão desativados na prévia da extensão.
 
 ## Branch e ativação
 
 - Branch: `cloud-runner/v0.2.0`.
 - A `main` não foi alterada.
-- O workflow executa os testes em cada push para a branch de desenvolvimento.
-- O workflow não possui gatilho recorrente; o envio só pode ser testado por disparo manual autorizado.
-- A Edge Function está restrita temporariamente ao workflow manual desta branch. Antes de qualquer merge, ela precisa ser atualizada para aceitar a identidade OIDC da branch padrão.
-- O envio real permanece desativado: o workflow só é manual e a função de nuvem está restrita à identidade da branch de desenvolvimento.
+- Pushes na branch executam testes; disparos manuais do executor exigem confirmação explícita.
+- O OIDC do executor está restrito ao workflow e à branch de desenvolvimento.
+- Antes de qualquer integração à `main`, a Edge Function e o workflow precisam ser revisados e ajustados para a identidade correta.
 
-## Custos e limites
+## Custos e disponibilidade
 
-O projeto foi criado com cotação de US$ 0/mês e permanece no plano Free. Não foram adicionados complementos pagos, SMTP pago, domínios extras ou instâncias de navegador pagas. O projeto continua sujeito às cotas e às regras de pausa por inatividade do Supabase Free; não há garantia de disponibilidade contínua.
+- Cotação na criação: US$ 0/mês; plano Supabase Free, sem complementos pagos.
+- Não há agendamento recorrente de navegador, para evitar consumo inesperado de minutos do GitHub Actions.
+- O plano Free tem cotas e pode pausar projetos inativos; não há SLA de disponibilidade contínua.
+- A execução automática só será liberada quando existir uma forma gratuita de iniciar o navegador na hora certa e após homologação end-to-end.
