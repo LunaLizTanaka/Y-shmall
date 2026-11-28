@@ -1,0 +1,56 @@
+name: Y'shmall - teste de navegador remoto
+
+on:
+  push:
+    branches:
+      - cloud-probe/v0.1.0
+  workflow_dispatch:
+    inputs:
+      chat_url:
+        description: Link de uma conversa do Ducks para inspecionar (não envia mensagens)
+        required: false
+        default: https://app.duckapps.com.br/chat/gBlDKs3u
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yshmall-cloud-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect-duck-chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Instalar Playwright
+        working-directory: cloud-probe
+        run: npm install --no-audit --no-fund
+
+      - name: Instalar Chromium
+        working-directory: cloud-probe
+        run: npx playwright install --with-deps chromium
+
+      - name: Testar acesso e localizar os controles do chat
+        working-directory: cloud-probe
+        run: npm test && npm run smoke
+        env:
+          CHAT_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.chat_url || 'https://app.duckapps.com.br/chat/gBlDKs3u' }}
+
+      - name: Publicar relatório técnico (sem conteúdo da conversa)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: yshmall-duck-smoke-report
+          path: cloud-probe/artifacts/duck-smoke-report.json
+          if-no-files-found: warn
+          retention-days: 3
