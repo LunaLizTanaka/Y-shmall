@@ -43,9 +43,9 @@ A extensão ainda precisa de uma camada de autenticação e sincronização. O d
 - Branch: `cloud-runner/v0.2.0`.
 - A `main` não foi alterada.
 - O workflow executa os testes em cada push para a branch de desenvolvimento.
-- O workflow agendado de cinco em cinco minutos só começa a funcionar depois da integração na branch padrão.
+- O workflow não possui gatilho recorrente; o envio só pode ser testado por disparo manual autorizado.
 - A Edge Function está restrita temporariamente ao workflow manual desta branch. Antes de qualquer merge, ela precisa ser atualizada para aceitar a identidade OIDC da branch padrão.
-- O envio real permanece desativado enquanto não houver autenticação do usuário, sessão Ducks válida e revisão do fluxo completo.
+- O envio real permanece desativado: o workflow só é manual e a função de nuvem está restrita à identidade da branch de desenvolvimento.
 
 ## Custos e limites
 
