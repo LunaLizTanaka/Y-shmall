@@ -9,6 +9,7 @@ Pesquisa inicial para desenvolver uma automação que envie uma mensagem por dia
 ### Documentação
 
 - [Pesquisa de projetos no GitHub e arquitetura inicial](docs/pesquisa-github.md)
+- [Estudo de caso: OOC.AI Daily Check-in](docs/estudo-de-caso-ooc-checkin.md)
 
 ### Situação
 
