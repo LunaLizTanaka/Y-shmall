@@ -73,7 +73,7 @@ jobs:
         working-directory: cloud-runner
         env:
           YSHMALL_SUPABASE_URL: https://fvzcufehwpvpgzbdqgqj.supabase.co
-          YSHMALL_SUPABASE_PUBLISHABLE_KEY: sb_publishable_HXSUtfm8FXzWhbbFoES8WA_QquYmWOO
+          YSHMALL_SUPABASE_PUBLISHABLE_KEY: sb_publishable_HXSUtfm8FXjWhbbFoES8WA_QquYmWOO
           YSHMALL_OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
           YSHMALL_ALLOW_SEND: "true"
         run: node scripts/duck-cloud-worker.mjs
